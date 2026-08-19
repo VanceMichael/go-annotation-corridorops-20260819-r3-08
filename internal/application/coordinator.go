@@ -88,7 +88,9 @@ func (c *Coordinator) Evaluate(ctx context.Context, request DecisionRequest) (De
 	if request.Actor == "" || request.RequestID == "" {
 		return DecisionResponse{}, fault.New(fault.CodeInvalid, "coordinator.evaluate", "actor and request ID are required")
 	}
-	ctx = context.WithoutCancel(ctx)
+	if err := requireEvaluationContext(ctx); err != nil {
+		return DecisionResponse{}, err
+	}
 	repository := store.NewDecisionRepository(c.DB)
 	if stored, ok, err := repository.Find(ctx, request.Context.TenantID, request.RequestID); err != nil {
 		return DecisionResponse{}, err

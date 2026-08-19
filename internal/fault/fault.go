@@ -1,6 +1,7 @@
 package fault
 
 import (
+	"context"
 	"errors"
 	"fmt"
 )
@@ -56,6 +57,9 @@ func Wrap(code Code, operation, message string, cause error) error {
 func CodeOf(err error) Code {
 	if err == nil {
 		return ""
+	}
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return CodeCanceled
 	}
 	var target *Error
 	if errors.As(err, &target) {
